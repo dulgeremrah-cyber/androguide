@@ -1,0 +1,24 @@
+{
+  "alan_adi": "https://androguide.com",
+  "site_adi": "AndroGuide",
+
+  "_onay_aciklama": "Ürolog onayı (uroloji_onayi: true) olmayan tıbbi sayfalar ne olsun? 'noindex' = yayında ama Google'a kapalı; 'gizle' = hiç yayınlanmaz; 'acik' = normal yayın.",
+  "onaysiz_tibbi_sayfalar": "noindex",
+
+  "konular": {
+    "tr": [
+      {"ad": "Penis boyu", "kisa": "Normal ölçüler ve gerçekçi beklentiler", "rehber": "penis-boyu"},
+      {"ad": "Sertleşme sorunu (ED)", "kisa": "Nedenleri, tanı ve tedavi seçenekleri", "rehber": null},
+      {"ad": "Erken boşalma (PE)", "kisa": "Neden olur, neler yapılabilir", "rehber": null},
+      {"ad": "Penil protez", "kisa": "Kimlere uygun, süreç nasıl işler", "rehber": null},
+      {"ad": "Hormon replasman tedavisi", "kisa": "Testosteron, belirtiler ve takip", "rehber": null}
+    ],
+    "en": [
+      {"ad": "Penis size", "kisa": "Normal measurements and realistic expectations", "rehber": "penis-size"},
+      {"ad": "Erectile dysfunction (ED)", "kisa": "Causes, diagnosis and treatment options", "rehber": null},
+      {"ad": "Premature ejaculation (PE)", "kisa": "Why it happens and what can help", "rehber": null},
+      {"ad": "Penile implants", "kisa": "Who they suit and how the process works", "rehber": null},
+      {"ad": "Hormone replacement therapy", "kisa": "Testosterone, symptoms and follow-up", "rehber": null}
+    ]
+  }
+}
