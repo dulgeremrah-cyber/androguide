@@ -64,7 +64,6 @@ table{border-collapse:collapse;width:100%;font-size:16px}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--cizgi)}
 th{background:var(--zemin2);font-weight:600}
 tr:last-child td{border-bottom:0}
-td:last-child,th:last-child{white-space:nowrap}
 .kaynaklar{font-size:15px}
 .uyari{background:var(--zemin2);padding:18px 20px;margin:28px 0 8px;font-size:15px;line-height:1.6}
 .uyari p{margin:0}
