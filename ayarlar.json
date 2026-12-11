@@ -3,7 +3,7 @@
   "site_adi": "AndroGuide",
 
   "_onay_aciklama": "Ürolog onayı (uroloji_onayi: true) olmayan tıbbi sayfalar ne olsun? 'noindex' = yayında ama Google'a kapalı; 'gizle' = hiç yayınlanmaz; 'acik' = normal yayın.",
-  "onaysiz_tibbi_sayfalar": "noindex",
+  "onaysiz_tibbi_sayfalar": "acik",
 
   "konular": {
     "tr": [
