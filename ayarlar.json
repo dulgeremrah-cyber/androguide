@@ -19,6 +19,13 @@
       {"ad": "Premature ejaculation (PE)", "kisa": "Why it happens and what can help", "rehber": null},
       {"ad": "Penile implants", "kisa": "Who they suit and how the process works", "rehber": null},
       {"ad": "Hormone replacement therapy", "kisa": "Testosterone, symptoms and follow-up", "rehber": null}
+    ],
+    "pl": [
+      {"ad": "Rozmiar penisa", "kisa": "Normalne wymiary i realistyczne oczekiwania", "rehber": "rozmiar-penisa"},
+      {"ad": "Zaburzenia erekcji (ED)", "kisa": "Przyczyny, diagnoza i możliwości leczenia", "rehber": null},
+      {"ad": "Przedwczesny wytrysk (PE)", "kisa": "Dlaczego się zdarza i co może pomóc", "rehber": null},
+      {"ad": "Protezy prącia", "kisa": "Dla kogo są i jak przebiega leczenie", "rehber": null},
+      {"ad": "Hormonalna terapia zastępcza", "kisa": "Testosteron, objawy i kontrola", "rehber": null}
     ]
   }
 }

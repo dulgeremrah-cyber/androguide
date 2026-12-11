@@ -53,6 +53,13 @@ class Ayristirici(HTMLParser):
         return [a for tag, a in self.etiketler if tag == "link" and a.get("rel") == rel]
 
 
+def sayfa_dili(adres):
+    for dil in build.DILLER:
+        if build.ON_EK[dil] != "/" and adres.startswith(build.ON_EK[dil]):
+            return dil
+    return build.DILLER[0]
+
+
 def ayristir(yol):
     p = Ayristirici()
     p.feed(yol.read_text(encoding="utf-8"))
@@ -74,7 +81,8 @@ class SiteTestleri(unittest.TestCase):
 
     def test_istenen_sayfalar_yayinda(self):
         for adres in ["/", "/penis-boyu/", "/normal-penis-boyu/", "/tibbi-uyari/",
-                      "/en/", "/en/penis-size/", "/en/average-penis-size/", "/en/medical-disclaimer/"]:
+                      "/en/", "/en/penis-size/", "/en/average-penis-size/", "/en/medical-disclaimer/",
+                      "/pl/", "/pl/rozmiar-penisa/", "/pl/przecietny-rozmiar-penisa/", "/pl/zastrzezenia-medyczne/"]:
             self.assertIn(adres, self.adresler)
 
     def test_taslaklar_disari_cikmaz(self):
@@ -107,7 +115,7 @@ class SiteTestleri(unittest.TestCase):
     def test_html_dili(self):
         for adres, p in self.sayfalar.items():
             dil = [a for t, a in p.etiketler if t == "html"][0]["lang"]
-            self.assertEqual(dil, "en" if adres.startswith("/en/") else "tr", adres)
+            self.assertEqual(dil, sayfa_dili(adres), adres)
 
     def test_site_ici_linkler_kirik_degil(self):
         for adres, p in self.sayfalar.items():
@@ -123,7 +131,7 @@ class SiteTestleri(unittest.TestCase):
 
     def test_tibbi_uyari_her_sayfada(self):
         for adres, p in self.sayfalar.items():
-            dil = "en" if adres.startswith("/en/") else "tr"
+            dil = sayfa_dili(adres)
             self.assertIn(build.UI[dil]["alt_uyari"], "".join(p.metin), adres)
 
     def test_onaysiz_tibbi_sayfalar_kurala_uyar(self):
@@ -150,12 +158,29 @@ class SiteTestleri(unittest.TestCase):
                 geri = [a["href"] for a in self.sayfalar[hedef].linkrel("alternate")]
                 self.assertIn(self.ayar["alan_adi"] + adres, geri)
 
+    def test_her_dilde_ayni_sayfa_grubu(self):
+        """Yayındaki her sayfa üç dilde de var ve birbirine bağlı (dil menüsü + hreflang)."""
+        for adres, p in self.sayfalar.items():
+            with self.subTest(adres=adres):
+                diller = {a["hreflang"] for a in p.linkrel("alternate")}
+                self.assertEqual(diller, set(build.DILLER) | {"x-default"})
+                menu = [a for t, a in p.etiketler if t == "a" and a.get("hreflang")]
+                self.assertEqual([a["hreflang"] for a in menu], list(build.DILLER))
+                alt = {a["hreflang"]: a["href"].replace(self.ayar["alan_adi"], "")
+                       for a in p.linkrel("alternate")}
+                for a in menu:
+                    self.assertEqual(a["href"], alt[a["hreflang"]], "dil menüsü karşılık sayfaya gitmeli")
+                    self.assertEqual(sayfa_dili(a["href"]), a["hreflang"])
+
     def test_site_haritasi_ve_robots(self):
         harita = (self.cikti / "sitemap.xml").read_text()
         for loc in re.findall(r"<loc>(.*?)</loc>", harita):
             adres = loc.replace(self.ayar["alan_adi"], "")
             self.assertIn(adres, self.sayfalar, loc)
             self.assertNotIn("noindex", self.sayfalar[adres].meta(ad="robots") or "")
+        for dil in build.DILLER:
+            self.assertIn(f"<loc>{self.ayar['alan_adi']}{build.ON_EK[dil]}</loc>", harita)
+        self.assertEqual(len(re.findall("<loc>", harita)), len(self.adresler))
         robots = (self.cikti / "robots.txt").read_text()
         self.assertIn(f"Sitemap: {self.ayar['alan_adi']}/sitemap.xml", robots)
         self.assertNotIn("Disallow: /\n", robots)
@@ -210,6 +235,15 @@ class KuralTestleri(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             yol = Path(d) / "bozuk.html"
             yol.write_text("<!-- { bozuk json -->\n<p>x</p>", encoding="utf-8")
+            with self.assertRaises(build.IcerikHatasi):
+                build.sayfa_oku(yol, "tr")
+
+    def test_karsilik_eski_bicim_yakalanir(self):
+        with tempfile.TemporaryDirectory() as d:
+            yol = Path(d) / "eski.html"
+            bilgi = {"adres": "x", "tur": "sayfa", "durum": "yayinda", "tibbi": False, "baslik": "x",
+                     "seo_baslik": "x", "aciklama": "x", "karsilik": "y"}
+            yol.write_text("<!--" + json.dumps(bilgi) + "-->", encoding="utf-8")
             with self.assertRaises(build.IcerikHatasi):
                 build.sayfa_oku(yol, "tr")
 

@@ -2,11 +2,13 @@
 
 Erkek sağlığı bilgi sitesi — https://androguide.com
 
+Diller: Türkçe (`/`), İngilizce (`/en/`), Lehçe (`/pl/`).
+
 ## Klasörler
 
 | Klasör / dosya | Ne işe yarar |
 | --- | --- |
-| `icerik/tr/`, `icerik/en/` | Sayfaların yazıları. Her dosyanın en üstünde başlık, açıklama, adres gibi bilgiler var. |
+| `icerik/tr/`, `icerik/en/`, `icerik/pl/` | Sayfaların yazıları. Her dosyanın en üstünde başlık, açıklama, adres gibi bilgiler var. `karsilik` alanı aynı sayfanın diğer dillerdeki adreslerini verir (ör. `{"en": "average-penis-size", "pl": "przecietny-rozmiar-penisa"}`). |
 | `ayarlar.json` | Site adı, alan adı, ana sayfadaki konular, ürolog onayı kuralı. |
 | `varliklar/` | Görünüm (renk, yazı tipi) ve site simgesi. |
 | `build.py` | Yazılardan siteyi üretir. |
@@ -18,7 +20,7 @@ Erkek sağlığı bilgi sitesi — https://androguide.com
 1. `icerik/tr/` içindeki taslak dosyayı açın (ör. `penis-boyu-nasil-olculur.html`), metni yazın.
 2. Bilgi bloğunda `aciklama`, `yayin`, `guncelleme` alanlarını doldurun, `"durum": "yayinda"` yapın.
 3. Ürolog okuduysa `"uroloji_onayi": true` yapın (isterseniz `kontrol_eden` alanına adını yazın).
-4. İngilizcesi için aynısını `icerik/en/` içinde yapın.
+4. İngilizcesi (`icerik/en/`) ve Lehçesi (`icerik/pl/`) için aynısını yapın.
 5. `python3 build.py` → `python3 -m unittest discover testler` → kaydedip GitHub'a gönderin.
 
 ## Ürolog onayı

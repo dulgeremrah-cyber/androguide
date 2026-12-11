@@ -19,9 +19,9 @@ ICERIK = KOK / "icerik"
 VARLIK = KOK / "varliklar"
 VARSAYILAN_CIKTI = KOK / "docs"
 
-DILLER = ("tr", "en")
-ON_EK = {"tr": "/", "en": "/en/"}
-OG_DIL = {"tr": "tr_TR", "en": "en_GB"}
+DILLER = ("tr", "en", "pl")          # ilki varsayılan dil (x-default)
+ON_EK = {"tr": "/", "en": "/en/", "pl": "/pl/"}
+OG_DIL = {"tr": "tr_TR", "en": "en_GB", "pl": "pl_PL"}
 TURLER = {"anasayfa", "rehber", "yazi", "sayfa"}
 DURUMLAR = {"yayinda", "taslak"}
 ZORUNLU = ("adres", "tur", "durum", "tibbi", "baslik", "seo_baslik", "aciklama", "karsilik")
@@ -73,6 +73,30 @@ UI = {
         "aylar": ["January", "February", "March", "April", "May", "June", "July",
                   "August", "September", "October", "November", "December"],
     },
+    "pl": {
+        "atla": "Przejdź do treści",
+        "dil_menu": "Język",
+        "ust_yazi": "Przewodnik po zdrowiu mężczyzn",
+        "alt_baslik": "Czytaj bez skrępowania. Prostym językiem, krok po kroku.",
+        "dugme": "Wybierz temat",
+        "konular": "Tematy",
+        "yazilar": "Artykuły w tym przewodniku",
+        "diger": "Więcej w tym przewodniku",
+        "yakinda": "Wkrótce",
+        "ana_sayfa": "Strona główna",
+        "yol": "Ścieżka nawigacji",
+        "guncelleme": "Ostatnia aktualizacja",
+        "okuma": "min czytania",
+        "kontrol": "Sprawdzone przez urologa",
+        "uyari": "Ten artykuł ma charakter wyłącznie informacyjny. Nie jest poradą medyczną i nie zastępuje badania lekarskiego. W razie problemów zdrowotnych skonsultuj się z lekarzem.",
+        "alt_uyari": "Informacje na tej stronie nie stanowią porady medycznej.",
+        "uyari_sayfasi": "zastrzezenia-medyczne",
+        "uyari_link": "Zastrzeżenia medyczne",
+        "rehbere_don": "Wróć do przewodnika",
+        # dopełniacz: "11 grudnia 2026"
+        "aylar": ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca",
+                  "sierpnia", "września", "października", "listopada", "grudnia"],
+    },
 }
 
 CIZIM = ('<svg class="cizim" viewBox="0 0 342 150" aria-hidden="true" focusable="false">'
@@ -116,6 +140,10 @@ def sayfa_oku(yol, dil):
         raise IcerikHatasi(f"{yol.name}: durum '{bilgi['durum']}' geçersiz (yayinda/taslak)")
     if bilgi["adres"] and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", bilgi["adres"]):
         raise IcerikHatasi(f"{yol.name}: adres yalnızca küçük harf, rakam ve tire içermeli")
+    k = bilgi["karsilik"]
+    if not isinstance(k, dict) or dil in k or not set(k) <= set(DILLER):
+        raise IcerikHatasi(f"{yol.name}: karsilik, diğer dillerdeki adresleri veren bir sözlük olmalı "
+                           f'(ör. {{"en": "...", "pl": "..."}})')
     bilgi["govde"] = metin[m.end():].strip()
     bilgi["dil"] = dil
     bilgi["dosya"] = f"{dil}/{yol.name}"
@@ -188,12 +216,20 @@ class Site:
                 return s
         return None
 
-    def karsilik(self, s):
-        diger = "en" if s["dil"] == "tr" else "tr"
-        k = self.bul(diger, s["karsilik"])
-        if k and yayinlanir(k, self.ayar):
-            return k
-        return None
+    def karsiliklar(self, s):
+        """Sayfanın yayındaki tüm dil sürümleri (kendisi dahil), DILLER sırasıyla: {dil: sayfa}."""
+        grup = {s["dil"]: s}
+        for dil, adres in s["karsilik"].items():
+            k = self.bul(dil, adres)
+            if k and yayinlanir(k, self.ayar):
+                grup[dil] = k
+        return {d: grup[d] for d in DILLER if d in grup}
+
+    def dil_grubu_indeksli(self, s):
+        """hreflang/site haritası için: Google'a açık sürümler (kendisi açıksa)."""
+        if not indekslenir(s, self.ayar):
+            return {}
+        return {d: k for d, k in self.karsiliklar(s).items() if indekslenir(k, self.ayar)}
 
     def rehber_yazilari(self, dil, konu):
         yazilar = [s for s in self.sayfalar
@@ -222,14 +258,13 @@ class Site:
         if not indekslenir(s, self.ayar):
             satirlar.append('<meta name="robots" content="noindex, follow">')
         satirlar.append(f'<link rel="canonical" href="{self.tam(dil, s["adres"])}">')
-        k = self.karsilik(s)
-        if k and indekslenir(s, self.ayar) and indekslenir(k, self.ayar):
-            tr_s, en_s = (s, k) if dil == "tr" else (k, s)
-            satirlar += [
-                f'<link rel="alternate" hreflang="tr" href="{self.tam("tr", tr_s["adres"])}">',
-                f'<link rel="alternate" hreflang="en" href="{self.tam("en", en_s["adres"])}">',
-                f'<link rel="alternate" hreflang="x-default" href="{self.tam("tr", tr_s["adres"])}">',
-            ]
+        grup = self.dil_grubu_indeksli(s)
+        if len(grup) > 1:
+            for d, k in grup.items():
+                satirlar.append(f'<link rel="alternate" hreflang="{d}" href="{self.tam(d, k["adres"])}">')
+            varsayilan = next(iter(grup.values()))  # DILLER sırasında ilk mevcut dil
+            satirlar.append(f'<link rel="alternate" hreflang="x-default" '
+                            f'href="{self.tam(varsayilan["dil"], varsayilan["adres"])}">')
         og_tur = "article" if s["tur"] == "yazi" else "website"
         satirlar += [
             f'<meta property="og:type" content="{og_tur}">',
@@ -283,10 +318,9 @@ class Site:
 
     def ust(self, s):
         dil = s["dil"]
-        k = self.karsilik(s)
-        hedef = {dil: yol_adresi(dil, s["adres"])}
-        diger = "en" if dil == "tr" else "tr"
-        hedef[diger] = yol_adresi(diger, k["adres"]) if k else yol_adresi(diger, "")
+        grup = self.karsiliklar(s)
+        # Karşılığı olmayan dilde o dilin ana sayfasına gider.
+        hedef = {d: yol_adresi(d, grup[d]["adres"]) if d in grup else yol_adresi(d, "") for d in DILLER}
         linkler = []
         for d in DILLER:
             ozel = ' aria-current="true"' if d == dil else ""
@@ -412,11 +446,11 @@ class Site:
             satirlar.append("  <url>")
             satirlar.append(f'    <loc>{self.tam(s["dil"], s["adres"])}</loc>')
             satirlar.append(f'    <lastmod>{s["guncelleme"]}</lastmod>')
-            k = self.karsilik(s)
-            if k and indekslenir(k, self.ayar):
-                for x in sorted((s, k), key=lambda p: p["dil"] != "tr"):
-                    satirlar.append(f'    <xhtml:link rel="alternate" hreflang="{x["dil"]}" '
-                                    f'href="{self.tam(x["dil"], x["adres"])}"/>')
+            grup = self.dil_grubu_indeksli(s)
+            if len(grup) > 1:
+                for d, x in grup.items():
+                    satirlar.append(f'    <xhtml:link rel="alternate" hreflang="{d}" '
+                                    f'href="{self.tam(d, x["adres"])}"/>')
             satirlar.append("  </url>")
         satirlar.append("</urlset>")
         return "\n".join(satirlar) + "\n"
@@ -427,13 +461,14 @@ class Site:
     def bulunamadi(self):
         return ('<!doctype html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n'
                 '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-                '<title>Sayfa bulunamadı | Page not found</title>\n<meta name="robots" content="noindex">\n'
+                '<title>Sayfa bulunamadı | Page not found | Nie znaleziono strony</title>\n<meta name="robots" content="noindex">\n'
                 '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
                 f'<link rel="stylesheet" href="/site.css?v={self.css_surum}">\n</head>\n<body>\n'
                 f'<header class="ust"><div class="kap"><a class="logo" href="/">{e(self.ayar["site_adi"])}</a></div></header>\n'
                 '<main id="icerik"><div class="kap"><article class="yazi">'
                 '<h1>Sayfa bulunamadı</h1><p>Aradığınız sayfa taşınmış ya da hiç yok. <a href="/">Ana sayfaya dönün</a>.</p>'
                 '<p lang="en">Page not found. <a href="/en/">Go to the English home page</a>.</p>'
+                '<p lang="pl">Nie znaleziono strony. <a href="/pl/">Przejdź do polskiej strony głównej</a>.</p>'
                 '</article></div></main>\n</body>\n</html>\n')
 
 
