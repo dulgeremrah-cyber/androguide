@@ -21,6 +21,7 @@ class Ayristirici(HTMLParser):
         self.linkler = []
         self.baslik = ""
         self._baslikta = False
+        self._head = False
         self.metin = []
 
     def handle_starttag(self, tag, attrs):
@@ -32,11 +33,16 @@ class Ayristirici(HTMLParser):
             self.linkler.append(a["href"])
         if tag == "link" and a.get("rel") in ("stylesheet", "icon"):
             self.linkler.append(a["href"])
-        self._baslikta = tag == "title"
+        if tag == "head":
+            self._head = True
+        # Sayfa başlığı yalnızca <head> içindeki <title>; çizimlerin <svg><title>'ı sayılmaz
+        self._baslikta = tag == "title" and self._head
 
     def handle_endtag(self, tag):
         if tag == "title":
             self._baslikta = False
+        if tag == "head":
+            self._head = False
 
     def handle_data(self, data):
         if self._baslikta:
@@ -107,6 +113,9 @@ class SiteTestleri(unittest.TestCase):
                 self.assertEqual(kanonik[0]["href"], self.ayar["alan_adi"] + adres)
                 self.assertTrue(p.meta(ad="viewport"))
                 self.assertTrue(p.meta(ozellik="og:title"))
+                resim = p.meta(ozellik="og:image")
+                self.assertTrue(resim and resim.startswith("https://androguide.com/paylasim-"), resim)
+                self.assertTrue((self.cikti / resim.rsplit("/", 1)[1]).exists(), resim)
 
     def test_basliklar_benzersiz(self):
         basliklar = [p.baslik for p in self.sayfalar.values()]

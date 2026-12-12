@@ -30,3 +30,8 @@ Diller: Türkçe (`/`), İngilizce (`/en/`), Lehçe (`/pl/`).
 - `noindex`: yayında ama Google'da görünmez, site haritasında yok.
 - `gizle`: hiç yayınlanmaz.
 - `acik`: normal yayınlanır.
+
+## Görseller
+- Ana sayfa çizimi `build.py` içindeki `VITRIN_CIZIM`'dir.
+- Link önizleme resimleri (`varliklar/paylasim-tr.png` vb., 1200×630) `python3 gorsel_uret.py` ile Google Chrome kullanılarak üretilir. Ana sayfa başlığı veya slogan değişirse yeniden çalıştırın, sonra `python3 build.py`.
+- Yazı içi şemalar ve grafikler içerik dosyasında `<figure class="sema">` içinde duran SVG çizimleridir; fotoğraf kullanılmaz.

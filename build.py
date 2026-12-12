@@ -99,12 +99,25 @@ UI = {
     },
 }
 
-CIZIM = ('<svg class="cizim" viewBox="0 0 342 150" aria-hidden="true" focusable="false">'
-         '<rect width="342" height="150" fill="#eaf3f3"/>'
-         '<circle cx="236" cy="75" r="52" fill="none" stroke="#13757a" stroke-width="1.5"/>'
-         '<circle cx="256" cy="55" r="9" fill="#13757a"/>'
-         '<path d="M263 48L292 20M272 20H292V40" fill="none" stroke="#13757a" stroke-width="1.5"/>'
-         '<path d="M24 105H150M24 88H110M24 122H130" stroke="#d5e1e3" stroke-width="2"/></svg>')
+# Ana sayfa kapak çizimi (koyu zemin üstünde). Paylaşım resmi de bunu kullanır.
+VITRIN_CIZIM = (
+    '<svg class="vitrin-cizim" viewBox="0 0 320 240" aria-hidden="true" focusable="false">'
+    '<circle cx="160" cy="120" r="100" fill="none" stroke="#8fd6d0" stroke-opacity=".45" stroke-width="1.5"/>'
+    '<circle cx="160" cy="120" r="78" fill="#13757a" fill-opacity=".45"/>'
+    '<path d="M231 49L262 18M244 18H262V36" fill="none" stroke="#8fd6d0" stroke-width="3" '
+    'stroke-linecap="round" stroke-linejoin="round"/>'
+    '<circle cx="146" cy="96" r="26" fill="#8fd6d0"/>'
+    '<path d="M92 188Q92 136 146 136Q200 136 200 188Z" fill="#8fd6d0"/>'
+    '<rect x="186" y="128" width="96" height="76" rx="8" fill="#fff"/>'
+    '<circle cx="202" cy="148" r="6" fill="#13757a"/><path d="M199 148l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.6"/>'
+    '<circle cx="202" cy="166" r="6" fill="#13757a"/><path d="M199 166l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.6"/>'
+    '<circle cx="202" cy="184" r="6" fill="#13757a"/><path d="M199 184l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.6"/>'
+    '<path d="M214 148H268M214 166H260M214 184H250" stroke="#d5e1e3" stroke-width="5" stroke-linecap="round"/>'
+    '<circle cx="58" cy="62" r="3" fill="#8fd6d0"/><circle cx="276" cy="222" r="3" fill="#8fd6d0"/>'
+    '<circle cx="44" cy="168" r="2" fill="#8fd6d0"/></svg>')
+
+# Paylaşım resmi (WhatsApp, Facebook vb. link önizlemesi): gorsel_uret.py üretir
+PAYLASIM_RESMI = "paylasim-{dil}.png"
 
 
 class IcerikHatasi(Exception):
@@ -273,6 +286,11 @@ class Site:
             f'<meta property="og:description" content="{e(s["aciklama"])}">',
             f'<meta property="og:url" content="{self.tam(dil, s["adres"])}">',
             f'<meta property="og:locale" content="{OG_DIL[dil]}">',
+            f'<meta property="og:image" content="{self.ayar["alan_adi"]}/{PAYLASIM_RESMI.format(dil=dil)}">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            f'<meta property="og:image:alt" content="{e(self.ayar["site_adi"])}: {e(UI[dil]["ust_yazi"])}">',
+            '<meta name="twitter:card" content="summary_large_image">',
             '<meta name="theme-color" content="#0f3d47">',
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
             '<link rel="preconnect" href="https://fonts.googleapis.com">',
@@ -369,13 +387,13 @@ class Site:
         for i, k in enumerate(konular, 1):
             href = yol_adresi(dil, k["rehber"]) if k["rehber"] and self.rehber_acik(dil, k["rehber"]) else None
             kartlar.append(self.kart(i, k["ad"], k["kisa"], href, dil))
-        return (f'<section class="vitrin"><div class="kap">'
+        return (f'<section class="vitrin"><div class="kap"><div class="vitrin-metin">'
                 f'<span class="ust-yazi">{e(u["ust_yazi"])}</span>'
                 f'<h1>{e(s["baslik"])}</h1>'
                 f'<p>{e(u["alt_baslik"])}</p>'
                 f'<a class="dugme" href="#konular">{e(u["dugme"])}</a>'
-                f'</div></section>'
-                f'<div class="kap">{CIZIM}'
+                f'</div>{VITRIN_CIZIM}</div></section>'
+                f'<div class="kap">'
                 f'<section class="liste" id="konular" aria-labelledby="konular-baslik">'
                 f'<h2 class="etiket" id="konular-baslik">{e(u["konular"])}</h2>'
                 f'<ol>{"".join(kartlar)}</ol></section></div>')
@@ -507,6 +525,11 @@ def uret(cikti=VARSAYILAN_CIKTI):
     (cikti / ".nojekyll").write_text("", encoding="utf-8")
     (cikti / "site.css").write_bytes(css)
     shutil.copy(VARLIK / "favicon.svg", cikti / "favicon.svg")
+    for dil in DILLER:
+        resim = VARLIK / PAYLASIM_RESMI.format(dil=dil)
+        if not resim.exists():
+            raise IcerikHatasi(f"{resim.name} yok: önce 'python3 gorsel_uret.py' çalıştırın")
+        shutil.copy(resim, cikti / resim.name)
     return uretilen
 
 

@@ -26,13 +26,21 @@ img,svg{max-width:100%}
 
 /* Ana sayfa vitrini */
 .vitrin{background:var(--koyu);color:#fff}
-.vitrin .kap{display:flex;flex-direction:column;gap:20px;padding-top:32px;padding-bottom:40px}
+.vitrin .kap{display:flex;flex-direction:column;gap:24px;padding-top:32px;padding-bottom:40px}
+.vitrin-metin{display:flex;flex-direction:column;gap:20px}
+.vitrin-cizim{display:block;width:100%;max-width:240px;height:auto;align-self:center}
+@media (min-width:700px){.vitrin .kap{flex-direction:row;align-items:center}.vitrin-metin{flex:1 1 60%}.vitrin-cizim{flex:0 0 36%;max-width:280px}}
 .ust-yazi{font-size:13px;letter-spacing:2px;color:var(--acik-vurgu);text-transform:uppercase}
 .vitrin h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(34px,7vw,48px);line-height:1.1}
 .vitrin p{margin:0;font-size:17px;line-height:1.6;color:var(--soluk)}
 .dugme{align-self:flex-start;background:#fff;color:var(--koyu);text-decoration:none;font-weight:600;font-size:15px;padding:14px 22px;border-radius:2px;min-height:48px;display:inline-flex;align-items:center}
 .dugme:hover{background:var(--zemin2);color:var(--koyu)}
-.cizim{display:block;width:100%;height:auto;margin-top:24px}
+
+/* Yazı içi şema ve grafikler */
+.sema{margin:24px 0;padding:16px;background:var(--zemin2);border:1px solid var(--cizgi)}
+.sema svg{display:block;width:100%;height:auto}
+.sema figcaption{margin-top:12px;font-size:15px;line-height:1.55;color:var(--ikincil)}
+.sema figcaption ol{margin:8px 0 0;padding-left:22px}
 
 /* Listeler (konular, rehber yazıları) */
 .liste{padding:40px 0 16px}
